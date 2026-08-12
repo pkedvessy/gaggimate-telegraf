@@ -1,0 +1,239 @@
+###############################################################################
+# MQTT INPUT
+###############################################################################
+
+[[inputs.mqtt_consumer]]
+  servers = ["tcp://MQTT_BROKER:1883"]
+
+  username = "MQTT_USER"
+  password = "MQTT_PASSWORD"
+
+  topics = [
+    "gaggimate/+/ws"
+  ]
+
+  qos = 0
+  connection_timeout = "30s"
+
+  data_format = "json_v2"
+
+  [[inputs.mqtt_consumer.json_v2]]
+    measurement_name = "gaggimate"
+
+    # Profile
+    [[inputs.mqtt_consumer.json_v2.tag]]
+      path = "p"
+      rename = "profile"
+      type = "string"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.tag]]
+      path = "puid"
+      rename = "profile_uid"
+      type = "string"
+      optional = true
+
+    # Machine telemetry
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "ct"
+      rename = "temperature"
+      type = "float"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "tt"
+      rename = "target_temperature"
+      type = "float"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "pr"
+      rename = "pressure"
+      type = "float"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "fl"
+      rename = "flow"
+      type = "float"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "pt"
+      rename = "target_pressure"
+      type = "float"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "m"
+      rename = "machine_mode"
+      type = "int"
+      optional = true
+
+    # Capabilities / state
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "cp"
+      rename = "pressure_capable"
+      type = "bool"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "cd"
+      rename = "dimming_capable"
+      type = "bool"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "led"
+      rename = "led_control"
+      type = "bool"
+      optional = true
+
+    # Process
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "process.a"
+      rename = "process_active"
+      type = "int"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "process.e"
+      rename = "process_elapsed"
+      type = "int"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "process.pt"
+      rename = "process_target"
+      type = "float"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "process.pp"
+      rename = "process_progress"
+      type = "float"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "process.tt"
+      rename = "process_target_type"
+      type = "string"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "process.s"
+      rename = "process_state"
+      type = "string"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "process.l"
+      rename = "process_label"
+      type = "string"
+      optional = true
+
+    # Water / sensors
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "wl"
+      rename = "water_level"
+      type = "float"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "tof"
+      rename = "tof_distance"
+      type = "float"
+      optional = true
+
+    # Grinder
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "gtd"
+      rename = "grinder_target_duration"
+      type = "int"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "gtv"
+      rename = "grinder_target_volume"
+      type = "float"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "gt"
+      rename = "grinder_volumetric_target"
+      type = "int"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "gact"
+      rename = "grinder_active"
+      type = "int"
+      optional = true
+
+    # Scale
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "bw"
+      rename = "scale_weight"
+      type = "float"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "cw"
+      rename = "scale_weight_current"
+      type = "float"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "bc"
+      rename = "scale_connected"
+      type = "bool"
+      optional = true
+
+    # WiFi
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "rssi"
+      rename = "wifi_rssi"
+      type = "int"
+      optional = true
+
+    # Other status values
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "tw"
+      rename = "total_volume_target"
+      type = "float"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "bta"
+      rename = "volumetric_available"
+      type = "int"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "bt"
+      rename = "volumetric_profile"
+      type = "int"
+      optional = true
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "btd"
+      rename = "total_duration_target"
+      type = "int"
+      optional = true
+
+  # Only persist GaggiMate status events.
+  # Must remain at the end of the input plugin configuration.
+  [inputs.mqtt_consumer.tagpass]
+    tp = ["evt:status"]
+
+
+###############################################################################
+# INFLUXDB 3 OUTPUT
+###############################################################################
+
+[[outputs.influxdb_v2]]
+  urls = ["http://INFLUXDB_HOST:8181"]
+
+  token = "INFLUXDB_TOKEN"
+
+  bucket = "gaggimate"
