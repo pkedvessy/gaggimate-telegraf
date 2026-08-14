@@ -15,9 +15,11 @@ state = {
 
 def apply(metric):
     active = metric.fields.get("process_active", 0) == 1
+    process_state = metric.fields.get("process_state", "")
 
     # Start of shot
-    if active and not state["active"]:
+    # Only a BREW process can start a shot.
+    if active and process_state == "brew" and not state["active"]:
         state["active"] = True
         state["start_time"] = metric.time
         state["profile"] = metric.tags.get("profile", "")
@@ -32,7 +34,8 @@ def apply(metric):
         state["output_weight"] = 0.0
 
     # Accumulate shot telemetry
-    if active and state["active"]:
+    # Only accumulate while the active process is BREW.
+    if active and state["active"] and process_state == "brew":
         pressure = metric.fields.get("pressure", 0.0)
         flow = metric.fields.get("flow", 0.0)
         weight = metric.fields.get("scale_weight", 0.0)
@@ -52,6 +55,7 @@ def apply(metric):
         return metric
 
     # Shot finished
+    # A shot is finished when the BREW process becomes inactive.
     if not active and state["active"]:
         duration = metric.fields.get("process_elapsed", 0)
 
