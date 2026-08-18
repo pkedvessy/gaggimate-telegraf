@@ -4,6 +4,10 @@ state = {
     "profile": "",
     "profile_uid": "",
     "target_weight": 0.0,
+    "target_pressure": 0.0,
+    "target_temperature": 0.0,
+    "total_duration_target": 0.0,
+    "total_volume_target": 0.0,
     "sample_count": 0,
     "pressure_sum": 0.0,
     "pressure_max": 0.0,
@@ -25,6 +29,10 @@ def apply(metric):
         state["profile"] = metric.tags.get("profile", "")
         state["profile_uid"] = metric.tags.get("profile_uid", "")
         state["target_weight"] = metric.fields.get("process_target", 0.0)
+        state["target_pressure"] = metric.fields.get("target_pressure", 0.0)
+        state["target_temperature"] = metric.fields.get("target_temperature", 0.0)
+        state["total_duration_target"] = metric.fields.get("total_duration_target", 0.0)
+        state["total_volume_target"] = metric.fields.get("total_volume_target", 0.0)
 
         state["sample_count"] = 0
         state["pressure_sum"] = 0.0
@@ -76,6 +84,10 @@ def apply(metric):
         shot.fields["shot_id"] = str(state["start_time"])
         shot.fields["duration_ms"] = duration
         shot.fields["target_weight"] = state["target_weight"]
+        shot.fields["target_pressure"] = state["target_pressure"]
+        shot.fields["target_temperature"] = state["target_temperature"]
+        shot.fields["total_duration_target"] = state["total_duration_target"]
+        shot.fields["total_volume_target"] = state["total_volume_target"]
         shot.fields["output_weight"] = output_weight
 
         if state["sample_count"] > 0:
@@ -98,6 +110,10 @@ def apply(metric):
         state["profile"] = ""
         state["profile_uid"] = ""
         state["target_weight"] = 0.0
+        state["target_pressure"] = 0.0
+        state["target_temperature"] = 0.0
+        state["total_duration_target"] = 0.0
+        state["total_volume_target"] = 0.0
         state["sample_count"] = 0
         state["pressure_sum"] = 0.0
         state["pressure_max"] = 0.0
